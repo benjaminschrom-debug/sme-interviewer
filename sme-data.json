@@ -1,0 +1,420 @@
+{
+  "version": 2,
+  "roster": [
+    {
+      "id": "e173fdce-be66-44b6-9ad1-3987ebccde51",
+      "name": "Priya Nair",
+      "email": "priya.nair@example.com",
+      "slackUsername": "@priya.nair",
+      "role": "Senior Backend Engineer",
+      "expertiseDescription": "Distributed systems architect with 10+ years building high-throughput APIs in Go and Java. Deep expertise in event-driven architectures and message queues.",
+      "expertiseDomains": [
+        "backend"
+      ],
+      "preferredChannel": "slack",
+      "createdAt": "2026-03-03T19:05:10.367Z",
+      "updatedAt": "2026-03-03T19:05:10.367Z"
+    },
+    {
+      "id": "3e1a87f5-467b-4325-9b91-d922276e65cb",
+      "name": "Marcus Dubois",
+      "email": "marcus.dubois@example.com",
+      "slackUsername": "@marcus.d",
+      "role": "Staff Frontend Engineer",
+      "expertiseDescription": "Specialist in React and performance optimization. Led migration of monolithic UI to micro-frontends serving 2M daily users.",
+      "expertiseDomains": [
+        "frontend"
+      ],
+      "preferredChannel": "slack",
+      "createdAt": "2026-03-03T19:05:10.367Z",
+      "updatedAt": "2026-03-03T19:05:10.367Z"
+    },
+    {
+      "id": "a6d177dd-26cf-415d-8915-bcd136eed3de",
+      "name": "Aisha Kamau",
+      "email": "aisha.kamau@example.com",
+      "phone": "+1-415-555-0182",
+      "role": "Principal Database Architect",
+      "expertiseDescription": "Expert in relational and NoSQL database design. Has designed schemas for petabyte-scale systems and led several PostgreSQL to Aurora migrations.",
+      "expertiseDomains": [
+        "database"
+      ],
+      "preferredChannel": "email",
+      "createdAt": "2026-03-03T19:05:10.367Z",
+      "updatedAt": "2026-03-03T19:05:10.367Z"
+    },
+    {
+      "id": "0af0ec48-4978-43df-8e9d-013efb9d5be1",
+      "name": "Tomas Reyes",
+      "email": "tomas.reyes@example.com",
+      "teamsUsername": "tomas.reyes",
+      "role": "Platform Engineering Lead",
+      "expertiseDescription": "Owns cloud infrastructure across AWS and GCP. Deep expertise in Kubernetes and Terraform for multi-region deployments.",
+      "expertiseDomains": [
+        "infrastructure"
+      ],
+      "preferredChannel": "teams",
+      "createdAt": "2026-03-03T19:05:10.367Z",
+      "updatedAt": "2026-03-03T19:05:10.367Z"
+    },
+    {
+      "id": "1125d529-5ebe-4e42-9b6d-f0150f296ab1",
+      "name": "Zara Okonkwo",
+      "email": "zara.okonkwo@example.com",
+      "slackUsername": "@zara.sec",
+      "role": "Application Security Engineer",
+      "expertiseDescription": "Penetration testing and threat modeling specialist. Conducts security reviews for all new services and owns the vulnerability disclosure program.",
+      "expertiseDomains": [
+        "security"
+      ],
+      "preferredChannel": "slack",
+      "createdAt": "2026-03-03T19:05:10.367Z",
+      "updatedAt": "2026-03-03T19:05:10.367Z"
+    },
+    {
+      "id": "e33f85cf-98cc-48ef-9f06-bf3376beabd8",
+      "name": "Ben Hartley",
+      "email": "ben.hartley@example.com",
+      "phone": "+1-206-555-0049",
+      "role": "Principal Engineer",
+      "expertiseDescription": "10 years embedded in the core billing and subscription domain. Go-to person for legacy pricing rules and edge cases in the order lifecycle.",
+      "expertiseDomains": [
+        "business-logic"
+      ],
+      "preferredChannel": "voice",
+      "createdAt": "2026-03-03T19:05:10.367Z",
+      "updatedAt": "2026-03-03T19:05:10.367Z"
+    },
+    {
+      "id": "776421f8-55f1-498f-983e-0c6a2cbb1c60",
+      "name": "Lena Fischer",
+      "email": "lena.fischer@example.com",
+      "slackUsername": "@lfischer",
+      "role": "Senior Product Manager",
+      "expertiseDescription": "Owns the B2B product surface. Deep knowledge of customer workflows and feature prioritization frameworks.",
+      "expertiseDomains": [
+        "product"
+      ],
+      "preferredChannel": "slack",
+      "createdAt": "2026-03-03T19:05:10.367Z",
+      "updatedAt": "2026-03-03T19:05:10.367Z"
+    },
+    {
+      "id": "61bf0d89-f5a5-417b-bec5-075ac006bd8c",
+      "name": "Carlos Mendez",
+      "email": "carlos.mendez@example.com",
+      "phone": "+1-512-555-0317",
+      "role": "Compliance and Privacy Lead",
+      "expertiseDescription": "Expert in SOC 2 Type II and GDPR controls. Owns the risk register and works closely with legal on data residency requirements.",
+      "expertiseDomains": [
+        "compliance"
+      ],
+      "preferredChannel": "email",
+      "createdAt": "2026-03-03T19:05:10.367Z",
+      "updatedAt": "2026-03-03T19:05:10.367Z"
+    },
+    {
+      "id": "9b9d80c4-beb5-48e1-97ad-2ebd529fa510",
+      "name": "Fatima Al-Hassan",
+      "email": "fatima.al-hassan@example.com",
+      "slackUsername": "@fatima.devops",
+      "role": "Senior DevOps Engineer",
+      "expertiseDescription": "CI/CD pipeline architect. Built and maintains the internal developer platform using ArgoCD and GitHub Actions across 40+ microservices.",
+      "expertiseDomains": [
+        "devops"
+      ],
+      "preferredChannel": "slack",
+      "createdAt": "2026-03-03T19:05:10.367Z",
+      "updatedAt": "2026-03-03T19:05:10.367Z"
+    },
+    {
+      "id": "baa41ac4-a902-45f8-b82c-998443d8e226",
+      "name": "Wei Zhang",
+      "email": "wei.zhang@example.com",
+      "teamsUsername": "wei.zhang",
+      "role": "Full-Stack Engineer",
+      "expertiseDescription": "Generalist with strong frontend and backend skills. Primary owner of the customer-facing dashboard and the GraphQL gateway layer.",
+      "expertiseDomains": [
+        "frontend",
+        "backend"
+      ],
+      "preferredChannel": "teams",
+      "createdAt": "2026-03-03T19:05:10.367Z",
+      "updatedAt": "2026-03-03T19:05:10.367Z"
+    },
+    {
+      "id": "eeb41e59-1876-4987-9803-67b98c061f8f",
+      "name": "Nadia Petrova",
+      "email": "nadia.petrova@example.com",
+      "role": "Data Platform Engineer",
+      "expertiseDescription": "Specialist in data warehousing and real-time streaming pipelines using Kafka and dbt. Owns the analytics engineering practice.",
+      "expertiseDomains": [
+        "database",
+        "devops"
+      ],
+      "preferredChannel": "email",
+      "createdAt": "2026-03-03T19:05:10.367Z",
+      "updatedAt": "2026-03-03T19:05:10.367Z"
+    },
+    {
+      "id": "b9be55d2-6324-4e08-a092-f4459ea50e01",
+      "name": "James Osei",
+      "email": "james.osei@example.com",
+      "teamsUsername": "james.osei",
+      "role": "Security and Infrastructure Architect",
+      "expertiseDescription": "Dual expertise in cloud security posture management and infrastructure hardening. Leads the zero-trust network architecture initiative.",
+      "expertiseDomains": [
+        "security",
+        "infrastructure"
+      ],
+      "preferredChannel": "teams",
+      "createdAt": "2026-03-03T19:05:10.367Z",
+      "updatedAt": "2026-03-03T19:05:10.367Z"
+    },
+    {
+      "id": "5960e969-b468-4ae5-bd3a-ba21dffbca07",
+      "name": "Suki Park",
+      "email": "suki.park@example.com",
+      "slackUsername": "@suki.pm",
+      "role": "Senior Product Manager Growth",
+      "expertiseDescription": "Focused on activation and retention funnels. Expert in experimentation design with 200+ A/B tests across the onboarding flow.",
+      "expertiseDomains": [
+        "product",
+        "business-logic"
+      ],
+      "preferredChannel": "slack",
+      "createdAt": "2026-03-03T19:05:10.367Z",
+      "updatedAt": "2026-03-03T19:05:10.367Z"
+    },
+    {
+      "id": "5e6d2b49-a774-4fdd-ac83-8c7ca1c3147a",
+      "name": "Diego Almeida",
+      "email": "diego.almeida@example.com",
+      "phone": "+1-646-555-0278",
+      "role": "Enterprise Solutions Architect",
+      "expertiseDescription": "Works at the intersection of compliance and business logic for enterprise customers. Translates regulatory requirements into technical specifications.",
+      "expertiseDomains": [
+        "compliance",
+        "business-logic"
+      ],
+      "preferredChannel": "voice",
+      "createdAt": "2026-03-03T19:05:10.367Z",
+      "updatedAt": "2026-03-03T19:05:10.367Z"
+    },
+    {
+      "id": "05faafa0-0a0e-493d-a344-17425e1e3f2d",
+      "name": "Rachel Tan",
+      "email": "rachel.tan@example.com",
+      "role": "Senior SRE",
+      "expertiseDescription": "Reliability engineering lead with deep expertise in observability stacks including Datadog and OpenTelemetry. Owns incident management and capacity planning.",
+      "expertiseDomains": [
+        "devops",
+        "infrastructure"
+      ],
+      "preferredChannel": "email",
+      "createdAt": "2026-03-03T19:05:10.367Z",
+      "updatedAt": "2026-03-03T19:05:10.367Z"
+    }
+  ],
+  "questions": [
+    {
+      "id": "7f2ee869-0b30-4a60-bc48-7f29e49941db",
+      "questionText": "What are the peak concurrent user counts?",
+      "sourceSpecId": "auth-product",
+      "sourceModuleId": "auth",
+      "priority": "medium",
+      "status": "sent",
+      "channelUsed": null,
+      "createdAt": "2026-02-07T19:12:53.694Z",
+      "answeredAt": "2026-02-07T19:21:03.054Z"
+    },
+    {
+      "id": "e8ceb53a-9bf4-4485-93a8-c5b5747fc809",
+      "questionText": "Are there any compliance requirements (GDPR, HIPAA)?",
+      "sourceSpecId": "auth-product",
+      "sourceModuleId": "auth",
+      "priority": "medium",
+      "status": "sent",
+      "channelUsed": null,
+      "createdAt": "2026-02-07T19:20:46.192Z"
+    },
+    {
+      "id": "91a0dac9-bdcc-462b-ad3a-3163b4be4da3",
+      "questionText": "Should widgets be customizable?",
+      "sourceSpecId": "dashboard-product",
+      "sourceModuleId": "dashboard",
+      "priority": "medium",
+      "status": "sent",
+      "channelUsed": null,
+      "createdAt": "2026-02-08T18:46:30.481Z"
+    },
+    {
+      "id": "1753c6a1-ae2c-45a7-a473-c6b7b597502e",
+      "questionText": "What metrics are most important to users?",
+      "sourceSpecId": "dashboard-product",
+      "sourceModuleId": "dashboard",
+      "priority": "medium",
+      "status": "sent",
+      "channelUsed": null,
+      "createdAt": "2026-02-08T19:03:48.753Z"
+    },
+    {
+      "id": "0d4d86e2-8db3-4d80-9a94-68067377b696",
+      "questionText": "What is the expected SLA for the payment processing service during peak traffic, and are there existing circuit breaker thresholds we need to preserve?",
+      "sourceSpecId": "auth-technical",
+      "sourceModuleId": "api",
+      "priority": "high",
+      "status": "pending",
+      "assignedSmeId": null,
+      "channelUsed": null,
+      "createdAt": "2026-03-03T19:09:08.476Z"
+    },
+    {
+      "id": "a9f03b29-19e6-4084-9115-d24f3966b3bf",
+      "questionText": "The legacy auth service uses a custom session token format — does the new implementation need to maintain backwards compatibility with existing tokens, or is a migration cutover acceptable?",
+      "sourceSpecId": "auth-product",
+      "sourceModuleId": "auth",
+      "priority": "high",
+      "status": "pending",
+      "assignedSmeId": null,
+      "channelUsed": null,
+      "createdAt": "2026-03-03T19:09:08.496Z"
+    },
+    {
+      "id": "9f558679-8fc9-4aa1-b57b-30a9ab181ff8",
+      "questionText": "Which GDPR data subject request types (erasure, portability, access) are currently supported, and what is the expected response SLA for each?",
+      "sourceSpecId": "auth-product",
+      "sourceModuleId": "auth",
+      "priority": "high",
+      "status": "pending",
+      "assignedSmeId": null,
+      "channelUsed": null,
+      "createdAt": "2026-03-03T19:09:08.511Z"
+    },
+    {
+      "id": "08b4ffce-aba4-4745-bf9e-b5a93dc97308",
+      "questionText": "The spec references a nightly ETL job for reconciliation — what is the exact data source, transformation logic, and failure recovery behavior for this job?",
+      "sourceSpecId": "dashboard-product",
+      "sourceModuleId": "database",
+      "priority": "medium",
+      "status": "pending",
+      "assignedSmeId": null,
+      "channelUsed": null,
+      "createdAt": "2026-03-03T19:09:08.544Z"
+    },
+    {
+      "id": "98808618-41a2-4933-8866-26ab1b84da57",
+      "questionText": "Are there any undocumented rate limits on the third-party shipping provider API that the new order fulfillment service needs to account for?",
+      "sourceSpecId": "dashboard-product",
+      "sourceModuleId": "api",
+      "priority": "medium",
+      "status": "pending",
+      "assignedSmeId": null,
+      "channelUsed": null,
+      "createdAt": "2026-03-03T19:09:08.556Z"
+    },
+    {
+      "id": "90bcd245-aaf9-4b53-b274-5e0e585ca4c5",
+      "questionText": "What is the branching strategy and environment promotion process for infrastructure changes? Are Terraform plans reviewed before apply in production?",
+      "sourceSpecId": "auth-technical",
+      "sourceModuleId": "deployment",
+      "priority": "medium",
+      "status": "pending",
+      "assignedSmeId": null,
+      "channelUsed": null,
+      "createdAt": "2026-03-03T19:09:08.569Z"
+    },
+    {
+      "id": "db491e73-6c96-478c-b74d-90611cc24ba6",
+      "questionText": "The product spec mentions a freemium tier but does not define the feature gate boundaries. Which features should be locked behind the paid plan?",
+      "sourceSpecId": "dashboard-product",
+      "sourceModuleId": "dashboard",
+      "priority": "high",
+      "status": "pending",
+      "assignedSmeId": null,
+      "channelUsed": null,
+      "createdAt": "2026-03-03T19:09:08.580Z"
+    },
+    {
+      "id": "1dc5f766-e470-4cd3-ac96-340341fc0834",
+      "questionText": "What indexing strategy is currently in use on the user_events table, and are there known query patterns we must support without full table scans?",
+      "sourceSpecId": "dashboard-product",
+      "sourceModuleId": "database",
+      "priority": "medium",
+      "status": "pending",
+      "assignedSmeId": null,
+      "channelUsed": null,
+      "createdAt": "2026-03-03T19:09:08.592Z"
+    },
+    {
+      "id": "3d0a74b6-891a-4bab-939c-b835526f7d4e",
+      "questionText": "Does the notification service need to support idempotent delivery guarantees, and how should duplicate webhook deliveries be handled on the consumer side?",
+      "sourceSpecId": "auth-technical",
+      "sourceModuleId": "api",
+      "priority": "medium",
+      "status": "pending",
+      "assignedSmeId": null,
+      "channelUsed": null,
+      "createdAt": "2026-03-03T19:09:08.605Z"
+    },
+    {
+      "id": "19961fb6-fdf8-4ab9-b59b-f4bef6badb8f",
+      "questionText": "What is the approved list of open-source licenses for third-party dependencies, and is there a process for exceptions when a preferred library uses an unapproved license?",
+      "sourceSpecId": "auth-product",
+      "sourceModuleId": "auth",
+      "priority": "low",
+      "status": "pending",
+      "assignedSmeId": null,
+      "channelUsed": null,
+      "createdAt": "2026-03-03T19:09:08.618Z"
+    },
+    {
+      "id": "527863b8-455b-42aa-893c-4cc77daeaf7f",
+      "questionText": "The onboarding flow spec shows a verification email step but does not specify a token expiry window. What is the current expiry policy and should it be configurable per customer?",
+      "sourceSpecId": "auth-product",
+      "sourceModuleId": "auth",
+      "priority": "low",
+      "status": "pending",
+      "assignedSmeId": null,
+      "channelUsed": null,
+      "createdAt": "2026-03-03T19:09:08.631Z"
+    },
+    {
+      "id": "82f9dee1-71db-45d0-be28-b72d4de65054",
+      "questionText": "Are there multi-tenancy isolation requirements at the database layer, or is row-level security sufficient? Are there any enterprise customers with contractual data isolation guarantees?",
+      "sourceSpecId": "auth-technical",
+      "sourceModuleId": "database",
+      "priority": "high",
+      "status": "pending",
+      "assignedSmeId": null,
+      "channelUsed": null,
+      "createdAt": "2026-03-03T19:09:08.649Z"
+    }
+  ],
+  "answers": [],
+  "documents": [
+    {
+      "id": "48798db2-37a9-449c-91cd-57de83227c12",
+      "smeId": "e33f85cf-98cc-48ef-9f06-bf3376beabd8",
+      "fileName": "test-platform-ops-runbook.txt",
+      "fileType": "txt",
+      "fileSizeBytes": 23867,
+      "uploadedAt": "2026-03-03T20:19:50.844Z",
+      "questionIds": [
+        "7f2ee869-0b30-4a60-bc48-7f29e49941db"
+      ],
+      "extractedAnswers": [
+        {
+          "questionId": "7f2ee869-0b30-4a60-bc48-7f29e49941db",
+          "proposedAnswer": "The peak concurrent user counts are approximately 4,000 users during end-of-quarter spike periods (late March, June, September, December). During standard business hours (09:00-17:00 EST), the system sustains approximately 2,500 concurrent sessions, with the highest sustained concurrency within a standard business day reaching roughly 2,500 concurrent users between 9 AM and 11 AM Eastern. The current infrastructure is provisioned to handle 5,000 concurrent sessions before horizontal autoscaling is required.",
+          "relevantExcerpt": "End-of-Quarter Spike Periods: The system experiences significant traffic spikes during end-of-quarter reporting periods (late March, June, September, December). During these windows, concurrent active sessions have been observed reaching up to 4,000 users — approximately 60% above the standard business-hour baseline. These spikes are driven primarily by the reports module, which sees a surge in export jobs and dashboard refresh cycles as finance and operations teams run period-close workflows. The current infrastructure is provisioned to handle 5,000 concurrent sessions before horizontal autoscaling is required, providing approximately 25% headroom above observed peak load.",
+          "confidence": 95,
+          "accepted": false
+        }
+      ],
+      "status": "processed"
+    }
+  ],
+  "referrals": [],
+  "interactionLogs": []
+}

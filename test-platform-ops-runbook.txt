@@ -1,0 +1,410 @@
+PLATFORM OPERATIONS & SERVICE LEVEL RUNBOOK
+Internal Engineering Reference — v3.2
+Last Updated: Q1 2026
+Owner: Platform Engineering & Site Reliability
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TABLE OF CONTENTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. Document Purpose & Scope
+  2. System Capacity & Traffic Baselines
+  3. Service Level Agreements & Objectives
+  4. Payment Processing Service — SLA & Resilience Configuration
+  5. Circuit Breaker Catalogue
+  6. Incident Response Procedures
+  7. Runbook Contacts & Escalation Paths
+  8. Appendix A — Historical Load Data
+  9. Appendix B — Monitoring & Alerting Reference
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 1 — DOCUMENT PURPOSE & SCOPE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+This document serves as the canonical operational reference for all production
+services in the platform. It is intended for on-call engineers, platform SREs,
+and engineering leads who need to understand the service level commitments,
+traffic characteristics, and fault-tolerance configuration of the system.
+
+Scope includes:
+  - The authentication service and session management layer
+  - The payment processing pipeline and its upstream/downstream dependencies
+  - Background job workers (reconciliation, notifications, reporting)
+  - The API gateway and its rate-limiting and circuit-breaking configuration
+
+This document does NOT cover:
+  - Deployment procedures (see deploy-runbook.md)
+  - Database schema change policies (see db-change-policy.md)
+  - Security incident response (see security-irp.md)
+
+All latency figures in this document represent production measurements captured
+via Datadog APM over a rolling 90-day window unless otherwise stated. All
+concurrency figures are derived from session counting at the load balancer layer
+and are therefore "active session" counts, not raw request rates.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 2 — SYSTEM CAPACITY & TRAFFIC BASELINES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+2.1 CONCURRENT USER COUNTS
+
+Understanding normal concurrency ranges is essential for capacity planning and
+for distinguishing organic load from anomalous traffic patterns.
+
+Steady-State Business Hours (09:00–17:00 EST, Mon–Fri):
+  The system sustains approximately 2,500 concurrently active sessions during
+  core business hours. This figure has been stable within ±8% across the last
+  three quarters, reflecting steady user growth offset by session timeout
+  tuning performed in the Q3 2025 release.
+
+  Peak Business Hour Window (09:00–11:00 EST):
+  The highest sustained concurrency within a standard business day is observed
+  between 9 AM and 11 AM Eastern. During this window the active session count
+  typically reaches and holds at roughly 2,500 concurrent users. This is the
+  period used for p99 latency SLO measurement and capacity headroom calculations.
+
+End-of-Quarter Spike Periods:
+  The system experiences significant traffic spikes during end-of-quarter
+  reporting periods (late March, June, September, December). During these
+  windows, concurrent active sessions have been observed reaching up to 4,000
+  users — approximately 60% above the standard business-hour baseline. These
+  spikes are driven primarily by the reports module, which sees a surge in
+  export jobs and dashboard refresh cycles as finance and operations teams
+  run period-close workflows.
+
+  The current infrastructure is provisioned to handle 5,000 concurrent sessions
+  before horizontal autoscaling is required, providing approximately 25%
+  headroom above observed peak load. The autoscaling trigger threshold is set at
+  70% CPU utilisation across the web tier over a 3-minute sustained window.
+
+Off-Peak (22:00–06:00 EST):
+  Concurrency drops to a floor of approximately 180–250 sessions, representing
+  automated integrations, scheduled background jobs, and users in non-Eastern
+  time zones. Maintenance windows are scheduled in this period.
+
+Weekend Traffic:
+  Saturday and Sunday see roughly 15–20% of weekday peak concurrency. The
+  exceptions are month-end and quarter-end Sundays, where concurrency can
+  reach 60–70% of the weekday peak as users prepare reporting runs.
+
+2.2 REQUEST RATES & THROUGHPUT
+
+At 2,500 concurrent sessions, the system processes approximately:
+  - 1,100 HTTP requests/second (p50 session activity level)
+  - 85 authentication token validations/second (middleware check)
+  - 340 database read queries/second across the primary read replica
+  - 42 database write transactions/second against the primary
+
+At the 4,000-session peak:
+  - ~1,760 HTTP requests/second
+  - ~136 auth token validations/second
+  - ~544 database reads/second
+  - ~68 database write transactions/second
+
+2.3 KNOWN SCALING CONSTRAINTS
+
+The primary scaling bottleneck under the current architecture is the MySQL
+session table. Write contention on the sessions table becomes measurable above
+3,000 concurrent sessions, manifesting as an increase in p99 session-write
+latency from a baseline of ~12ms to approximately 45–80ms. This has been
+accepted as a known limitation of the legacy session storage implementation
+and is a primary driver of the Redis session store migration planned in the
+rewrite project.
+
+A secondary constraint is the reports export queue, which uses a single-worker
+Redis queue. Under end-of-quarter load, export job queue depth can reach 200–400
+items, resulting in wait times of 8–15 minutes for low-priority exports. High-
+priority exports (triggered by admin users) are handled via a separate queue
+with a dedicated worker and are not affected.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 3 — SERVICE LEVEL AGREEMENTS & OBJECTIVES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+3.1 PLATFORM-WIDE SLO SUMMARY
+
+The following SLOs represent internal engineering commitments. External SLAs
+communicated to customers are documented separately in the customer contract
+addendum (legal/sla-commitments-2025.pdf) and are generally set 10–15% below
+these internal targets to maintain an error budget.
+
+Service               | Availability | p50 Latency | p99 Latency | Error Rate
+─────────────────────────────────────────────────────────────────────────────
+Auth service          | 99.95%       | < 80ms      | < 400ms     | < 0.1%
+API gateway           | 99.95%       | < 50ms      | < 300ms     | < 0.2%
+Payment processing    | 99.90%       | < 500ms     | < 2,000ms   | < 0.05%
+Reports (sync)        | 99.50%       | < 2,000ms   | < 8,000ms   | < 1.0%
+Reports (async/export)| 99.00%       | N/A (queue) | N/A (queue) | < 2.0%
+Notification dispatch | 99.50%       | < 200ms     | < 1,000ms   | < 0.5%
+Background jobs       | 99.00%       | N/A         | N/A         | < 3.0%
+
+3.2 SLO MEASUREMENT
+
+SLOs are measured using Datadog synthetic monitors and live APM traces. The
+measurement window is a rolling 28-day calendar period. Scheduled maintenance
+windows (announced >48h in advance) are excluded from availability calculations.
+
+Error budget burn rate alerts are configured to fire at:
+  - 2% burn rate over 1 hour   → PagerDuty P2 (investigate)
+  - 5% burn rate over 30 mins  → PagerDuty P1 (immediate response)
+
+3.3 CUSTOMER-FACING SLA COMMITMENTS
+
+Enterprise tier customers are contractually entitled to 99.9% monthly uptime
+for the core platform (auth + API + dashboard). Credits are issued for breaches:
+  - 99.5%–99.9% achieved   → 10% monthly fee credit
+  - 95.0%–99.5% achieved   → 25% monthly fee credit
+  - Below 95.0%            → 50% monthly fee credit + executive escalation
+
+SMB tier customers have no contractual SLA but receive best-effort commitments
+aligned with the internal SLOs above. Status page updates are published within
+15 minutes of a confirmed P1 incident.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 4 — PAYMENT PROCESSING SERVICE: SLA & RESILIENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+4.1 SLA TARGETS FOR PAYMENT PROCESSING
+
+The payment processing service has the strictest reliability requirements on
+the platform due to direct revenue impact and PCI DSS obligations. The agreed
+service level targets are:
+
+  Availability:     99.90% measured monthly (maximum 43.8 minutes downtime/month)
+  p50 latency:      < 500ms end-to-end (client request to payment confirmation)
+  p99 latency:      < 2,000ms (2 seconds) under normal and peak load conditions
+  p999 latency:     < 5,000ms (acceptable for outlier transactions with 3DS auth)
+  Error rate:       < 0.05% of all payment attempts must result in a service error
+                    (distinct from payment declines, which are business outcomes)
+
+Peak Traffic Behaviour:
+  The payment service SLA targets above must be maintained at full concurrency —
+  that is, they apply during the 2,500-session sustained business-hour peak and
+  are not relaxed during end-of-quarter spikes up to 4,000 sessions. Load tests
+  conducted in December 2025 confirmed the service remains within p99 < 2s up to
+  approximately 6,200 simulated concurrent sessions before latency degrades.
+
+Degraded Mode:
+  In the event that the primary payment processor API (Stripe) reports degraded
+  performance, the system will attempt transactions against the secondary
+  processor (Adyen) via the processor fallback mechanism. Fallback is triggered
+  automatically when the circuit breaker opens (see Section 5). During fallback
+  mode, the p99 target is relaxed to < 4,000ms to account for Adyen's slightly
+  higher base latency from our hosting region.
+
+4.2 TRANSACTION VOLUME
+
+At standard 2,500-session concurrency, the payment service processes:
+  - ~12 new payment transactions per minute (subscription renewals + new signups)
+  - ~35 payment method validation calls per minute (card saves, plan upgrades)
+  - ~4 refund operations per minute
+
+At 4,000-session end-of-quarter peak, transaction volume increases to:
+  - ~19 payment transactions per minute
+  - ~52 payment method validation calls per minute
+  - ~6 refund operations per minute
+
+Note: These are real-time transaction rates. Batch billing runs (monthly
+subscription renewals) are executed at 02:00 EST and are excluded from these
+figures. The batch runner operates outside the payment service's real-time path
+and has separate throughput controls governed by the billing-batch-config.yaml.
+
+4.3 DEPENDENCY HEALTH REQUIREMENTS
+
+The payment processing pipeline has dependencies on:
+  1. Stripe API (primary processor)        — external, no SLA control
+  2. Adyen API (secondary processor)       — external, no SLA control
+  3. Internal fraud-check service          — internal, 99.9% SLO
+  4. Customer profile service (read)       — internal, 99.95% SLO
+  5. Audit log service (write, async)      — internal, 99.5% SLO (non-blocking)
+
+The fraud-check service call is synchronous and on the critical path. Its
+timeout is set to 800ms; if it does not respond within this window, the payment
+request will proceed with a risk flag set and the transaction will be queued for
+post-processing fraud review. This design decision was made to prevent fraud
+service latency from breaching the payment p99 SLA.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 5 — CIRCUIT BREAKER CATALOGUE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The platform uses the Resilience4j circuit breaker pattern for all synchronous
+outbound calls to external services and for selected high-criticality internal
+service calls. Circuit breaker state is maintained per-instance (not distributed)
+and is managed by the service mesh sidecar where applicable.
+
+5.1 PAYMENT PROCESSOR CIRCUIT BREAKER (STRIPE — PRIMARY)
+
+This is the most business-critical circuit breaker in the system and must be
+preserved exactly in any rewrite implementation.
+
+  Name:                   payment-stripe-primary
+  Type:                   Count-based sliding window
+  Window size:            10 calls
+  Failure rate threshold: 50% — breaker opens when 5 or more of the last
+                          10 calls fail (HTTP 5xx, timeout, or network error)
+  Slow call threshold:    60% at > 3,000ms — breaker opens if 6+ of the last
+                          10 calls exceed 3 seconds, even if they succeed
+  Wait duration (open):   30 seconds before transitioning to half-open state
+  Permitted calls (half-open): 3 test calls allowed through in half-open state
+  Success threshold:      2 of 3 test calls must succeed to close the breaker
+  Fallback:               Route to payment-adyen-secondary circuit breaker
+
+  State change events are logged to the circuit-breaker-events topic in Kafka
+  and trigger a PagerDuty P2 alert if the breaker opens more than twice within
+  a 10-minute window.
+
+5.2 PAYMENT PROCESSOR CIRCUIT BREAKER (ADYEN — SECONDARY/FALLBACK)
+
+  Name:                   payment-adyen-secondary
+  Type:                   Count-based sliding window
+  Window size:            10 calls
+  Failure rate threshold: 50% (same as primary)
+  Slow call threshold:    70% at > 5,000ms (higher tolerance for Adyen latency)
+  Wait duration (open):   60 seconds (longer recovery window for secondary)
+  Permitted calls (half-open): 2 test calls
+  Success threshold:      Both test calls must succeed
+  Fallback:               Return HTTP 503 to client with retry-after: 120 header
+                          Log to payment-failures topic; trigger P1 PagerDuty
+
+  If both the primary and secondary circuit breakers are open simultaneously,
+  the on-call engineer must be paged immediately. A complete payment service
+  outage is a P0 incident and requires executive notification within 15 minutes.
+
+5.3 FRAUD CHECK SERVICE CIRCUIT BREAKER
+
+  Name:                   fraud-check-internal
+  Type:                   Time-based sliding window (30 seconds)
+  Failure rate threshold: 40% failures trigger open state
+  Slow call threshold:    50% at > 600ms
+  Wait duration (open):   15 seconds
+  Permitted calls (half-open): 5
+  Success threshold:      4 of 5 must succeed
+  Fallback:               Proceed with transaction, set fraud_review_pending=true
+
+5.4 NOTIFICATION SERVICE CIRCUIT BREAKER
+
+  Name:                   notification-dispatch
+  Type:                   Count-based sliding window
+  Window size:            20 calls
+  Failure rate threshold: 30%
+  Wait duration (open):   20 seconds
+  Fallback:               Queue notification in dead-letter queue for retry
+
+5.5 CIRCUIT BREAKER OBSERVABILITY
+
+All circuit breaker state transitions are emitted as structured log events and
+forwarded to Datadog. The circuit-breakers dashboard (link: dd/dash-cb-prod)
+provides a real-time view of:
+  - Current state (closed/open/half-open) per breaker
+  - Failure rate and slow call rate over the current window
+  - Number of state transitions in the last 24 hours
+  - Calls blocked by open breakers (lost revenue proxy for payment breaker)
+
+Circuit breaker configuration is stored in:
+  /services/payment/config/resilience4j.yml (payment breakers)
+  /services/api-gateway/config/resilience4j.yml (gateway-level breakers)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 6 — INCIDENT RESPONSE PROCEDURES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+6.1 SEVERITY CLASSIFICATION
+
+P0 — Complete service outage or data loss. All-hands response.
+     Examples: both payment processors down, auth service unavailable.
+
+P1 — Major feature unavailable or SLA breach in progress.
+     Examples: payment p99 > 5s sustained for >5 minutes, session creation
+     failures > 1%, single payment processor down.
+
+P2 — Degraded performance within SLA. Response within 30 minutes.
+     Examples: p99 elevated to 1,500ms (within budget), circuit breaker opened
+     once, error rate at 0.03% (approaching threshold).
+
+P3 — Minor issue, no customer impact. Normal business hours response.
+     Examples: a single failed background job, non-critical alert firing.
+
+6.2 INITIAL TRIAGE CHECKLIST
+
+When paged, execute in this order:
+  1. Check circuit breaker dashboard — are any breakers open?
+  2. Check Datadog APM service map — which service shows latency spike?
+  3. Check upstream provider status pages (status.stripe.com, status.adyen.com)
+  4. Check recent deployments — was anything deployed in the last 60 minutes?
+  5. Check database replica lag — is the read replica falling behind?
+  6. Check session table write latency — is MySQL contention spiking?
+
+6.3 PAYMENT PROCESSING INCIDENT PLAYBOOK
+
+If payment p99 exceeds 3,000ms:
+  - Check Stripe API latency via their status page first
+  - If Stripe latency > 2,000ms, manually open the primary circuit breaker
+    to force failover to Adyen before the automatic threshold is reached
+  - Command: kubectl exec -n payments payment-service-0 -- curl -X POST
+    localhost:8080/actuator/circuitbreakers/payment-stripe-primary/open
+  - Confirm failover in Datadog within 60 seconds
+  - Page P1 if failover does not reduce p99 to < 4,000ms within 2 minutes
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 7 — CONTACTS & ESCALATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+On-Call Rotation:      PagerDuty schedule "platform-prod-oncall"
+Payment Incidents:     Escalate to payments team lead after 15 mins no resolution
+Auth Incidents:        Escalate to backend team lead
+Infrastructure:        Escalate to platform team lead
+Vendor Escalation:     Stripe enterprise support +1-888-926-2289 (account #48821)
+                       Adyen enterprise support: support@adyen.com (SLA: 4h P1)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+APPENDIX A — HISTORICAL LOAD DATA (LAST 4 QUARTERS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Quarter  | Avg Business-Hr Concurrency | Peak Observed | Peak Date
+─────────────────────────────────────────────────────────────────────────
+Q1 2025  | 2,210 sessions              | 3,640         | March 28, 2025
+Q2 2025  | 2,310 sessions              | 3,780         | June 27, 2025
+Q3 2025  | 2,420 sessions              | 3,910         | Sept 29, 2025
+Q4 2025  | 2,500 sessions              | 4,020         | Dec 30, 2025
+
+YoY concurrency growth: approximately 18% per year.
+Projected Q4 2026 peak: ~4,740 sessions (assumes continued 18% YoY growth).
+Capacity provisioning review is scheduled for Q2 2026.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+APPENDIX B — MONITORING & ALERTING REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Datadog Dashboards:
+  dd/dash-platform-overview   — top-level health across all services
+  dd/dash-cb-prod             — circuit breaker states and history
+  dd/dash-payment-pipeline    — payment latency, throughput, error rates
+  dd/dash-auth-sessions       — session creation rates, concurrency gauge
+  dd/dash-capacity            — resource utilisation and autoscaling events
+
+Key Metric Names:
+  platform.sessions.active                 — real-time concurrent session count
+  payment.transaction.duration.p99         — payment end-to-end p99 latency
+  payment.circuit_breaker.state            — 0=closed, 1=open, 2=half-open
+  auth.session.write.latency.p99           — MySQL session write p99
+  reports.export.queue.depth               — export job queue depth
+
+PagerDuty Integrations:
+  platform-prod-oncall        — primary on-call rotation
+  payment-critical            — payment-specific P0/P1 escalation
+  infrastructure-alerts       — infra and capacity alerts
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+END OF DOCUMENT — v3.2
+Platform Engineering & Site Reliability
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
